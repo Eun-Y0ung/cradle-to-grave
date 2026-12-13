@@ -1,0 +1,351 @@
+/* ============================================================
+   [요람에서 무덤까지] 원작 main.css 위에 덮어쓰는 스타일
+   양피지 패널 + 밤숲 배경. 배치: 왼쪽 판 / 오른쪽 '나'·점수, 단계, 조작법
+   ============================================================ */
+:root {
+  --ink: #3b2a20;          /* 테두리·글자 */
+  --ink-soft: #6b5440;
+  --paper: #f1e4c6;        /* 양피지 */
+  --paper-light: #fbf3df;
+  --paper-dark: #dcc8a0;
+  --line: #b99a6b;         /* 패널 안쪽 선 */
+  --sage: #9bb57a;
+  --sage-dark: #5f7d4a;
+  --lavender: #a99bc9;
+  --gold: #e0b04a;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0;
+  font-family: "Gowun Batang", "Nanum Myeongjo", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 14%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1px 1px at 28% 8%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1.5px 1.5px at 47% 18%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1px 1px at 63% 6%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1.5px 1.5px at 81% 12%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1px 1px at 92% 24%, #fff8d8 60%, transparent 61%),
+    radial-gradient(1px 1px at 6% 30%, #fff8d8 60%, transparent 61%),
+    radial-gradient(ellipse 60% 40% at 50% 115%, #24432f 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 5% 105%, #1e3a2a 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 95% 105%, #1e3a2a 0%, transparent 70%),
+    linear-gradient(180deg, #2c2545 0%, #2a3047 45%, #1f3a30 100%);
+  background-attachment: fixed;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh;
+}
+.hidden { display: none !important; }
+
+/* ---------- 패널 공통 ---------- */
+.panel {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 4px var(--paper),
+    inset 0 0 0 6px var(--line),
+    0 6px 0 rgba(0, 0, 0, .35);
+  box-sizing: border-box;
+}
+
+/* ---------- 배치 ---------- */
+.life-screen { display: flex; gap: 22px; align-items: flex-start; }
+.board-panel { padding: 22px; }
+.side { width: 400px; height: 550px; display: flex; flex-direction: column; gap: 18px; }
+.side-top { display: flex; gap: 18px; align-items: flex-start; }
+.credit { margin: 18px 0 0; font-size: 12px; color: rgba(241, 228, 198, .55); }
+.credit a { color: inherit; }
+
+/* ---------- 판 (4x4: 칸·타일 크기는 원작 main.css) ---------- */
+.life .game-container, .game-container {
+  margin: 0; background: #8c6a48; border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.grid-cell {
+  border-radius: 10px;
+  background: #c99a62 url("../assets/ui/floor.png") 0 0 / 106.25px 106.25px;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 2px rgba(59, 42, 32, .55);
+}
+
+/* 사건 타일: 양피지 카드 위의 그림 (이름표 없음) */
+.tile .tile-inner {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  line-height: normal; font-size: 22px; font-weight: bold; color: var(--ink);
+  background: var(--paper-light);
+  border: 3px solid var(--ink); border-radius: 12px; box-sizing: border-box;
+  box-shadow: inset 0 -5px 0 rgba(185, 154, 107, .45);
+}
+.tile-label { position: relative; z-index: 2; }
+.tile-label.has-asset { display: none; }
+.pixel-asset {
+  position: absolute; left: 12%; top: 10%; width: 76%; height: 76%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  object-fit: contain; z-index: 1;
+}
+
+/* 상한 사건: R로 먹을 수 있음 */
+.tile.tile-cap .tile-inner {
+  background: #dfe9c8; border-color: var(--sage-dark);
+  box-shadow: inset 0 -5px 0 rgba(95, 125, 74, .35), 0 0 0 3px var(--sage), 0 0 14px 3px rgba(155, 181, 122, .9);
+}
+.tile.tile-cap .tile-inner:after {
+  content: "✦"; position: absolute; top: 3px; right: 7px; z-index: 3;
+  font-size: 16px; color: #c78f1c;
+}
+
+/* 먹힘 / 흔들림 / 변형 */
+.tile.tile-eaten { z-index: 4; }
+.tile.tile-eaten .tile-inner { animation: eaten 300ms ease-in forwards; }
+@keyframes eaten { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(.1); opacity: 0; } }
+.tile.tile-blocked .tile-inner { animation: shake 350ms ease 100ms; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
+}
+.tile.tile-transformed .tile-inner { animation: transformed 500ms steps(2) 0ms 2; }
+@keyframes transformed { 0% { filter: invert(1); } 100% { filter: none; } }
+
+/* ---------- '나' ---------- */
+.portrait { width: 180px; flex: none; display: flex; flex-direction: column; align-items: center; }
+.player-tile { width: 164px; height: 164px; position: relative; z-index: 1; }
+.player-inner {
+  width: 100%; height: 100%; box-sizing: border-box; position: relative; overflow: hidden;
+  border-radius: 50%; border: 4px solid var(--ink);
+  background: var(--paper-dark) url("../assets/ui/floor_center.png") center / cover;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 7px var(--line), 0 6px 0 rgba(0, 0, 0, .35);
+  display: flex; align-items: center; justify-content: center;
+}
+.player-inner .pixel-asset { left: 14%; top: 12%; width: 72%; height: 72%; }
+.player-stage { font-size: 26px; font-weight: bold; position: relative; z-index: 2; }
+.player-stage.has-asset, .player-name { display: none; }
+.dash-name {
+  margin-top: -16px; position: relative; z-index: 2; padding: 2px 16px; min-height: 26px; line-height: 26px;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 999px;
+  font-size: 17px; font-weight: bold; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dash-name:empty { visibility: hidden; }
+.player-tile.player-fed .player-inner { animation: player-fed 300ms ease 100ms; }
+.player-tile.player-grew .player-inner { animation: player-grew 900ms ease 100ms; }
+.player-tile.player-hungry .player-inner { animation: shake 350ms ease; }
+.player-tile.player-dead .player-inner { filter: grayscale(1) brightness(.6); }
+@keyframes player-fed { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes player-grew {
+  0% { transform: scale(1); filter: brightness(1); }
+  40% { transform: scale(1.12); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* ---------- 점수 ---------- */
+.score-panel { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 12px 18px; text-align: center; position: relative; }
+.score-label { font-size: 15px; color: var(--ink-soft); font-weight: bold; }
+.life-screen .score-container {
+  position: relative; display: block; margin: 2px 0 0; padding: 0; height: auto; min-width: 0;
+  background: none; border-radius: 0; color: var(--ink); text-align: center;
+  font-size: 40px; line-height: 48px; font-weight: bold;
+}
+.life-screen .score-container:after { content: none; }
+.life-screen .score-container .score-addition {
+  position: absolute; right: 0; left: 0; top: 0; color: var(--sage-dark); font-size: 22px; line-height: 22px;
+}
+.life-screen .restart-button {
+  display: inline-block; margin: 10px 0 0; float: none; height: auto;
+  padding: 4px 14px; line-height: 20px; font-size: 14px; font-weight: bold;
+  background: var(--lavender); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px;
+  box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+}
+.life-screen .restart-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ---------- 단계 ---------- */
+.stage-panel { padding: 18px 24px 22px; }
+.stage-line { margin-bottom: 12px; white-space: nowrap; }
+.stage-label { font-size: 19px; font-weight: bold; color: var(--ink-soft); }
+.dash-stage { font-size: 30px; font-weight: bold; }
+.dash-bar {
+  height: 14px; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden;
+  background: #5a4636;
+}
+.dash-bar-fill {
+  height: 100%; width: 0; background: var(--gold);
+  box-shadow: inset 0 3px 0 rgba(255, 250, 220, .7);
+  transition: width 300ms ease;
+}
+
+/* ---------- 조작법 ---------- */
+.keys-panel { flex: 1; padding: 14px 24px; display: flex; flex-direction: column; justify-content: center; }
+.key-row {
+  display: flex; align-items: center; gap: 16px; padding: 9px 0;
+  border-top: 2px dashed rgba(185, 154, 107, .7);
+}
+.key-row:first-child { border-top: 0; padding-top: 2px; }
+.key-cell { width: 116px; flex: none; display: flex; justify-content: center; }
+.keys-panel kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; box-sizing: border-box;
+  background: var(--paper-light); border: 3px solid var(--ink); border-radius: 8px;
+  box-shadow: 0 3px 0 var(--ink);
+  font: bold 16px/1 "Gowun Batang", serif; color: var(--ink);
+}
+.arrow-keys { display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: 34px 34px; gap: 5px; }
+.arrow-keys .k-up { grid-column: 2; grid-row: 1; }
+.arrow-keys .k-left { grid-column: 1; grid-row: 2; }
+.arrow-keys .k-down { grid-column: 2; grid-row: 2; }
+.arrow-keys .k-right { grid-column: 3; grid-row: 2; }
+.keys-panel .k-r { background: #dfe9c8; }
+.keys-panel .k-esc { width: 56px; font-size: 14px; letter-spacing: .5px; background: #e4ddf0; }
+.key-text { font-size: 19px; font-weight: bold; }
+.dash-edible {
+  position: relative; width: 40px; height: 40px; flex: none; margin-left: -4px;
+  background: #dfe9c8; border: 3px solid var(--sage-dark); border-radius: 10px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
+}
+.dash-edible .pixel-asset { left: 6%; top: 6%; width: 88%; height: 88%; }
+
+/* ---------- 일시정지 ---------- */
+.pause-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(24, 20, 36, .72);
+  display: flex; align-items: center; justify-content: center;
+}
+.pause-box { width: 300px; padding: 28px 34px 32px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+.pause-box h2 { margin: 0 0 6px; font-size: 32px; }
+.menu-button {
+  display: block; padding: 0; height: 46px; line-height: 40px; box-sizing: border-box;
+  font: bold 19px "Gowun Batang", serif; color: var(--ink); text-decoration: none; cursor: pointer;
+  background: var(--paper-light); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 var(--ink);
+}
+.menu-button:hover { background: #fff; }
+.menu-button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.pause-resume { background: var(--sage); }
+.pause-resume:hover { background: #adc58e; }
+
+/* ---------- 인생의 큰 위기 ---------- */
+.crisis-banner {
+  position: absolute; left: -10px; right: -10px; top: 50%; transform: translateY(-50%);
+  z-index: 50; text-align: center; pointer-events: none;
+  padding: 14px 0; background: var(--paper); color: #7a2a24;
+  border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
+}
+.crisis-sub { font-size: 15px; color: var(--ink-soft); }
+.crisis-name { font-size: 34px; font-weight: bold; letter-spacing: 2px; }
+.crisis-banner.crisis-warning { top: 8px; transform: none; padding: 6px 0; animation: blink 600ms steps(2) infinite; }
+.crisis-banner.crisis-warning .crisis-sub { font-size: 13px; }
+.crisis-banner.crisis-warning .crisis-name { font-size: 22px; }
+.crisis-banner.crisis-hit { animation: crisis-hit 1800ms ease forwards; }
+@keyframes blink { 50% { opacity: .45; } }
+@keyframes crisis-hit { 0% { opacity: 0; transform: translateY(-50%) scale(1.3); } 15% { opacity: 1; transform: translateY(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.game-container.crisis-shake { animation: board-shake 900ms ease; }
+.game-container.crisis-shake .tile { transition-duration: 700ms; }
+@keyframes board-shake {
+  0%,100% { transform: translate(0,0); } 10% { transform: translate(-8px,4px); } 20% { transform: translate(8px,-4px); }
+  30% { transform: translate(-6px,-6px); } 40% { transform: translate(6px,6px); } 50% { transform: translate(-4px,2px); }
+  60% { transform: translate(4px,-2px); } 70% { transform: translate(-2px,2px); }
+}
+
+/* ---------- 이름 입력 / 엔딩 ---------- */
+.start-overlay, .ending-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(24, 20, 36, .78);
+  display: flex; align-items: center; justify-content: center;
+}
+.start-form { padding: 34px 44px; text-align: center; }
+.start-form h2 { font-size: 40px; margin: 0 0 8px; }
+.start-form .subtitle { margin: 0 0 22px; font-size: 17px; color: var(--ink-soft); }
+.name-input {
+  font: bold 22px "Gowun Batang", serif; color: var(--ink);
+  height: 48px; padding: 0 12px; width: 260px; text-align: center; box-sizing: border-box; vertical-align: middle;
+  background: var(--paper-light); border: 3px solid var(--ink); border-radius: 10px; outline: none;
+}
+.start-button, .ending-box .retry-button {
+  display: inline-block; margin-left: 8px; padding: 0 22px; height: 44px; line-height: 38px; box-sizing: border-box;
+  font: bold 18px "Gowun Batang", serif; color: var(--ink); text-decoration: none; cursor: pointer;
+  background: var(--sage); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 var(--ink);
+}
+.start-form { white-space: nowrap; }
+.start-form .start-button { height: 48px; line-height: 42px; vertical-align: middle; margin-top: 0; }
+.start-button:disabled { background: var(--paper-dark); color: #8a7860; cursor: default; box-shadow: 0 4px 0 #8a7860; border-color: #8a7860; }
+.start-button:disabled:active { transform: none; box-shadow: 0 4px 0 #8a7860; }
+.name-input.name-empty { animation: shake 350ms ease; border-color: #a33; }
+.name-input::placeholder { font-weight: normal; font-size: 18px; color: #9c8a72; }
+.start-button:active, .ending-box .retry-button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+
+.ending-overlay.ending-success, .ending-overlay.ending-fail { background-size: cover; background-position: center; image-rendering: pixelated; }
+.ending-overlay.ending-success { background-image: url("../assets/ui/ending_success.png"); }
+.ending-overlay.ending-fail { background-image: url("../assets/ui/ending_failure.png"); }
+.ending-box { width: 620px; padding: 30px 40px; text-align: center; }
+.ending-title { font-size: 36px; margin: 0 0 8px; }
+.ending-message { font-size: 18px; margin: 0 0 18px; }
+.ending-label { font-size: 14px; color: var(--ink-soft); margin-bottom: 4px; font-weight: bold; }
+.ending-score { font-size: 34px; font-weight: bold; margin-bottom: 16px; }
+.ending-columns { display: flex; gap: 24px; text-align: left; justify-content: center; margin-bottom: 18px; }
+.ending-columns .ending-section { flex: 1; }
+.ending-log { list-style: none; padding: 0; margin: 0; columns: 2; font-size: 15px; }
+.ending-log li { white-space: nowrap; break-inside: avoid; }
+.ending-times td { padding: 2px 12px 2px 0; font-size: 15px; }
+.ending-crisis { color: #7a2a24; font-weight: bold; }
+.ending-box .retry-button { margin-left: 0; }
+
+/* ---------- [요람에서 무덤까지] 시작 전 안내 ---------- */
+.intro-overlay {
+  position: fixed; inset: 0; z-index: 1001;
+  background: rgba(24, 20, 36, .78);
+  display: flex; align-items: center; justify-content: center;
+}
+.intro-box { width: 560px; padding: 30px 40px 32px; text-align: left; }
+.intro-title { margin: 0 0 14px; font-size: 32px; text-align: center; }
+.intro-story p { margin: 0 0 10px; font-size: 17px; line-height: 1.65; word-break: keep-all; }
+.intro-keys {
+  margin: 18px 0 22px; padding: 14px 18px;
+  border: 2px dashed rgba(185, 154, 107, .9); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.intro-key { display: flex; align-items: center; gap: 14px; font-size: 17px; font-weight: bold; }
+.mini-keys { width: 150px; flex: none; display: flex; gap: 4px; }
+.intro-keys kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 4px; box-sizing: border-box;
+  background: var(--paper-light); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 2px 0 var(--ink);
+  font: bold 14px/1 "Gowun Batang", serif; color: var(--ink);
+}
+.intro-keys .k-r { background: #dfe9c8; }
+.intro-keys .k-esc { background: #e4ddf0; font-size: 12px; }
+.intro-start { width: 100%; background: var(--sage); }
+.intro-start:hover, .intro-start:focus { background: #adc58e; outline: none; }
+
+/* ---------- [요람에서 무덤까지] 이스터에그 첫사랑 ---------- */
+.ending-log .ending-firstlove { column-span: all; margin-top: 6px; color: #b0476a; font-weight: bold; }
+
+/* ---------- [요람에서 무덤까지] 이스터에그 원작 모드 (이름 2048) ---------- */
+.classic-mode .tile .tile-inner { font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif; font-size: 48px; }
+.classic-mode .tile.tile-128 .tile-inner, .classic-mode .tile.tile-256 .tile-inner, .classic-mode .tile.tile-512 .tile-inner { font-size: 40px; }
+.classic-mode .tile.tile-1024 .tile-inner, .classic-mode .tile.tile-2048 .tile-inner, .classic-mode .tile.tile-4096 .tile-inner, .classic-mode .tile.tile-8192 .tile-inner { font-size: 30px; }
+.classic-mode .dash-edible { font-family: "Clear Sans", Arial, sans-serif; font-size: 14px; }
+
+/* ---------- [요람에서 무덤까지] 이스터에그 멍때리기 ---------- */
+.player-tile.player-dozing .player-inner .pixel-asset { animation: nod 1.8s ease-in-out infinite; transform-origin: 50% 85%; }
+.player-tile.player-dozing .player-inner { filter: brightness(.9); }
+@keyframes nod {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  40% { transform: rotate(-7deg) translateY(4px); }
+  55% { transform: rotate(-9deg) translateY(6px); }
+  70% { transform: rotate(0deg) translateY(0); }
+}
+.zzz {
+  position: absolute; right: -26px; top: -14px; width: 64px; height: 64px; z-index: 3;
+  animation: zzz-float 2.4s ease-in-out infinite;
+}
+.zzz .pixel-asset { left: 0; top: 0; width: 100%; height: 100%; }
+.zzz-label { display: block; font-size: 22px; font-weight: bold; color: var(--paper-light); text-shadow: 0 2px 0 var(--ink); }
+.zzz-label.has-asset { display: none; }
+@keyframes zzz-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* ---------- 버튼 글자 세로 가운데 정렬 ---------- */
+.menu-button, .start-button, .ending-box .retry-button {
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1; padding-top: 3px;
+}
+.ending-box .retry-button, .start-form .start-button { display: inline-flex; }
